@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+data/fapec_estudos.db
+data/fapec_estudos.db-journal
+data/fapec_estudos.db-wal
+data/fapec_estudos.db-shm
+data/assets/images/*.png
+planejamento.md

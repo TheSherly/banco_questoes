@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/client.ts","./src/components/QuestionCard.tsx","./src/components/ReportModal.tsx","./src/components/SearchFilterBar.tsx","./src/components/Sidebar.tsx","./src/lib/utils.ts","./src/pages/DesempenhoPage.tsx","./src/pages/HomePage.tsx","./src/pages/ProblemasPage.tsx"],"version":"5.9.3"}

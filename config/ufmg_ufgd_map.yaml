@@ -1,0 +1,56 @@
+# Mapeamento determinístico de códigos e cargos para cruzamento de provas e gabaritos
+consolidated_exams:
+  "2024_ufgd_cpta_2024_caderno_compilado_de_provas_inclui_tecnologia_da_informacao":
+    # Filtrar apenas os cadernos de Tecnologia da Informação (níveis D e E) do caderno compilado
+    allowed_codes:
+      "1004":
+        sub_id: "2024_ufgd_tec_ti_suporte"
+        cargo: "Técnico em Tecnologia da Informação - Atendimento e Suporte ao Usuário"
+      "1005":
+        sub_id: "2024_ufgd_tec_ti_dev"
+        cargo: "Técnico em Tecnologia da Informação - Desenvolvimento e Sustentação de Software"
+      "1006":
+        sub_id: "2024_ufgd_tec_ti_infra"
+        cargo: "Técnico em Tecnologia da Informação - Infraestrutura, Segurança e Redes"
+      "2001":
+        sub_id: "2024_ufgd_ati_dev"
+        cargo: "Analista de Tecnologia da Informação - Desenvolvimento e Sustentação de Software"
+      "2002":
+        sub_id: "2024_ufgd_ati_infra"
+        cargo: "Analista de Tecnologia da Informação - Infraestrutura, Segurança e Redes"
+      "2003":
+        sub_id: "2024_ufgd_ati_dados"
+        cargo: "Analista de Tecnologia da Informação - Ciência de Dados"
+
+single_exam_overrides:
+  "2020_ufms_tecnico_em_tecnologia_da_informacao":
+    id_prefix: "2020_ufms_tec_ti"
+    gabarito_match: "TÉCNICO DE TECNOLOGIA DA INFORMAÇÃO"
+    cargo_clean: "Técnico de Tecnologia da Informação"
+  "2022_ufms_analista_de_tecnologia_da_informacao_desenvolvimento_de_software":
+    id_prefix: "2022_ufms_ati_dev"
+    gabarito_code: "2005"
+    gabarito_match: "Analista de Tecnologia da Informação - Desenvolvimento de Software"
+    cargo_clean: "Analista de Tecnologia da Informação - Desenvolvimento de Software"
+  "2022_ufms_tecnico_de_tecnologia_da_informacao":
+    id_prefix: "2022_ufms_tec_ti"
+    gabarito_code: "1004"
+    gabarito_match: "Técnico de Tecnologia da Informação"
+    cargo_clean: "Técnico de Tecnologia da Informação"
+  "2023_mpms_area_de_tecnologia_da_informacao":
+    id_prefix: "2023_mpms_res_ti"
+    gabarito_code: "3003"
+    gabarito_match: "Área de Tecnologia da Informação"
+    cargo_clean: "Residência em Tecnologia da Informação"
+  "2024_ufms_analista_de_tecnologia_da_informacao":
+    id_prefix: "2024_ufms_ati"
+    gabarito_match: "Analista de Tecnologia da Informação"
+    cargo_clean: "Analista de Tecnologia da Informação"
+  "2024_ufms_assistente_de_tecnologia_da_informacao":
+    id_prefix: "2024_ufms_ass_ti"
+    gabarito_match: "Assistente de Tecnologia da Informação"
+    cargo_clean: "Assistente de Tecnologia da Informação"
+  "2024_ufms_tecnico_tecnologia_da_informacao":
+    id_prefix: "2024_ufms_tec_ti"
+    gabarito_match: "Técnico de Tecnologia da Informação"
+    cargo_clean: "Técnico de Tecnologia da Informação"

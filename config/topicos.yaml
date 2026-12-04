@@ -1,0 +1,63 @@
+# Dicionário determinístico de expressões regulares para classificação de tópicos
+areas_normalizacao:
+  "LÍNGUA PORTUGUESA": "Língua Portuguesa"
+  "LINGUA PORTUGUESA": "Língua Portuguesa"
+  "RACIOCÍNIO LÓGICO": "Raciocínio Lógico e Matemático"
+  "RACIOCINIO LOGICO": "Raciocínio Lógico e Matemático"
+  "MATEMÁTICA": "Raciocínio Lógico e Matemático"
+  "LEGISLAÇÃO": "Legislação e Ética"
+  "ADMINISTRAÇÃO PÚBLICA": "Legislação e Ética"
+  "NOÇÕES DE DIREITO": "Noções de Direito"
+  "INFORMÁTICA": "Noções de Informática"
+  "CONHECIMENTOS GERAIS": "Conhecimentos Gerais"
+  "CONHECIMENTOS ESPECÍFICOS": "Conhecimentos Específicos"
+  "CONHECIMENTOS ESPECIFICOS": "Conhecimentos Específicos"
+
+topicos:
+  "Língua Portuguesa":
+    "Interpretação de Texto": '(?i)\b(interpreta[çc][ãa]o|infere-se|depreende-se|sentido global|ideia central|segundo o texto|de acordo com o texto|leitura do texto)\b'
+    "Coesão e Coerência": '(?i)\b(coes[ãa]o|coer[êe]ncia|retoma|referente|refer[êe]ncia|pronome relativo|conectivo|conjun[çc][ãa]o|elipse|an[áa]fora)\b'
+    "Concordância Verbal e Nominal": '(?i)\b(concord[âa]ncia|sujeito composto|verbo haver|singular|plural)\b'
+    "Regência e Crase": '(?i)\b(reg[êe]ncia|crase|acento grave|indicativo de crase|preposi[çc][ãa]o)\b'
+    "Pontuação": '(?i)\b(pontua[çc][ãa]o|v[íi]rgula|travess[ãa]o|dois-pontos|ponto e v[íi]rgula|par[êe]nteses)\b'
+    "Ortografia e Acentuação": '(?i)\b(ortografia|grafia|acentua[çc][ãa]o|par[ôo]nimos|hom[ôo]nimos|h[íi]fen|ox[íi]tona|parox[íi]tona|proparox[íi]tona)\b'
+    "Morfologia e Classes de Palavras": '(?i)\b(substantivo|adjetivo|adv[ée]rbio|verbo|pronome|preposi[çc][ãa]o|interjei[çc][ãa]o|morfologia|classe gramatical)\b'
+    "Sintaxe e Período Composto": '(?i)\b(ora[çc][ãa]o|subordinada|coordenada|sujeito|predicado|objeto direto|objeto indireto|adjunto|aposto|vocativo|sint[áa]tic[oa])\b'
+    "Semântica e Figuras de Linguagem": '(?i)\b(sin[ôo]nimo|ant[ôo]nimo|sentido figurado|met[áa]fora|ironia|conota[çc][ãa]o|denota[çc][ãa]o|sem[âa]ntic[oa])\b'
+    "Redação Oficial": '(?i)\b(reda[çc][ãa]o oficial|manual de reda[çc][ãa]o|vossa senhoria|vossa excel[êe]ncia|of[íi]cio|memorando|impessoalidade)\b'
+
+  "Raciocínio Lógico e Matemático":
+    "Lógica Proposicional": '(?i)\b(proposi[çc][ãa]o|tabela[- ]verdade|tautologia|contradi[çc][ãa]o|conting[êe]ncia|nega[çc][ãa]o|equival[êe]ncia|se,? ent[ãa]o|bicondicional|disjun[çc][ãa]o|conjun[çc][ãa]o)\b'
+    "Conjuntos e Diagramas": '(?i)\b(conjunto|subconjunto|interse[çc][ãa]o|uni[ãa]o|diagrama|pertence)\b'
+    "Porcentagem e Matemática Financeira": '(?i)\b(porcentagem|percentual|desconto|acr[ée]scimo|juros|montante|capital|taxa|\d+\s*%)\b'
+    "Razão, Proporção e Regra de Três": '(?i)\b(raz[ãa]o|propor[çc][ãa]o|proporcionais|regra de tr[êe]s|escala)\b'
+    "Análise Combinatória e Probabilidade": '(?i)\b(probabilidade|combinat[óo]ria|permuta[çc][ãa]o|arranjo|combina[çc][ãa]o|anagrama|sorteio|dado|moeda)\b'
+    "Sequências e Progressões": '(?i)\b(sequ[êe]ncia|progress[ãa]o|aritm[ée]tica|geom[ée]trica|pr[óo]ximo termo|padr[ãa]o)\b'
+    "Álgebra e Equações": '(?i)\b(equa[çc][ãa]o|inequa[çc][ãa]o|fun[çc][ãa]o|polin[ôo]mio|sistema linear|matriz|determinante)\b'
+    "Geometria e Medidas": '(?i)\b([áa]rea|per[íi]metro|volume|tri[âa]ngulo|ret[âa]ngulo|circunfer[êe]ncia|cilindro|m²|m³|quil[ôo]metro|litro)\b'
+
+  "Legislação e Ética":
+    "Lei 8.112/1990 (Regime Jurídico)": '(?i)\b(8\.?112|servidor p[úu]blico|posse|vac[âa]ncia|est[áa]gio probat[óo]rio|estabilidade|remo[çc][ãa]o|redistribui[çc][ãa]o|pad|sindic[âa]ncia|demiss[ãa]o)\b'
+    "Ética no Serviço Público (Decreto 1.171)": '(?i)\b(1\.?171|[ée]tica|comiss[ãa]o de [ée]tica|censura|moralidade|decoro)\b'
+    "Processo Administrativo (Lei 9.784/1999)": '(?i)\b(9\.?784|processo administrativo|decad[êe]ncia|deleg[áa]vel|avoca[çc][ãa]o|recurso administrativo)\b'
+    "Improbidade Administrativa (Lei 8.429)": '(?i)\b(8\.?429|14\.?230|improbidade|enriquecimento il[íi]cito|er[áa]rio)\b'
+    "Licitações e Contratos (Lei 14.133 / 8.666)": '(?i)\b(14\.?133|8\.?666|licita[çc][ãa]o|preg[ãa]o|dispensa|inexigibilidade|concorr[êe]ncia|edital|contrato administrativo)\b'
+    "Acesso à Informação e LGPD": '(?i)\b(12\.?527|13\.?709|lgpd|dados pessoais|acesso [àa] informa[çc][ãa]o|transpar[êe]ncia|sigilo)\b'
+    "Carreira TAE (Lei 11.091/2005)": '(?i)\b(11\.?091|pcctae|t[ée]cnico-administrativ|incentivo [àa] qualifica[çc][ãa]o|progress[ãa]o por capacita[çc][ãa]o)\b'
+    "Constituição Federal e Adm. Pública": '(?i)\b(constitui[çc][ãa]o federal|art\.?\s*37|limpe|administra[çc][ãa]o direta|autarquia|funda[çc][ãa]o p[úu]blica|empresa p[úu]blica)\b'
+
+  "Noções de Direito":
+    "Direito Constitucional": '(?i)\b(constitui[çc][ãa]o|direitos fundamentais|habeas|mandado de seguran[çc]a|minist[ée]rio p[úu]blico|poder judici[áa]rio)\b'
+    "Direito Administrativo": '(?i)\b(ato administrativo|poder de pol[íi]cia|poder hier[áa]rquico|discricion[áa]rio|vinculado|servi[çc]o p[úu]blico)\b'
+
+  "Conhecimentos Específicos":
+    "Redes de Computadores": '(?i)\b(tcp/ip|udp|osi|ipv4|ipv6|sub-rede|cidr|dns|dhcp|http|https|vlan|switch|roteador|routing|firewall|nat|arp|icmp|wi-fi|802\.11|ethernet|cabeamento)\b'
+    "Segurança da Informação": '(?i)\b(criptografia|assinatura digital|certificado digital|icp-brasil|hash|sha|aes|rsa|malware|ransomware|phishing|ddos|iso/?iec 2700\d|owasp|vulnerabilidade|autentica[çc][ãa]o|backup)\b'
+    "Banco de Dados e SQL": '(?i)\b(sql|select|join|group by|trigger|stored procedure|sgbd|postgresql|mysql|oracle|nosql|mongodb|normaliza[çc][ãa]o|forma normal|chave prim[áa]ria|chave estrangeira|acid|transa[çc][ãa]o|modelo relacional|mer|der)\b'
+    "Engenharia de Software e Ágil": '(?i)\b(scrum|kanban|[áa]gil|agile|xp|sprint|product owner|uml|caso de uso|requisitos|ciclo de vida|refatora[çc][ãa]o|teste de software|teste unit[áa]rio|integra[çc][ãa]o cont[íi]nua|ci/cd|devops|padroes de projeto|design pattern|solid)\b'
+    "Programação e Estrutura de Dados": '(?i)\b(java|python|javascript|typescript|php|c\+\+|c#|algoritmo|orienta[çc][ãa]o a objetos|polimorfismo|heran[çc]a|encapsulamento|pilha|fila|[áa]rvore|grafo|complexidade|recurs[ãa]o|api rest|json|xml|html|css|react|angular|node)\b'
+    "Sistemas Operacionais e Virtualização": '(?i)\b(linux|windows server|active directory|bash|shell|chmod|chown|systemd|kernel|processo|thread|mem[óo]ria virtual|docker|container|kubernetes|vmware|virtualiza[çc][ãa]o|raid|sistema de arquivos|ntfs|ext4)\b'
+    "Ciência de Dados e IA": '(?i)\b(machine learning|aprendizado de m[áa]quina|deep learning|rede neural|regress[ãa]o|classifica[çc][ãa]o|cluster|k-means|pandas|data warehouse|data lake|etl|olap|business intelligence|bi|estat[íi]stica|minera[çc][ãa]o de dados)\b'
+    "Governança e Gestão de TI": '(?i)\b(itil|cobit|pmbok|gerenciamento de projetos|incidente|problema|sla|acordo de n[íi]vel|governan[çc]a de ti|in\s*sgd|contrata[çc][ãa]o de ti)\b'
+    "Hardware e Arquitetura": '(?i)\b(processador|cpu|registrador|mem[óo]ria ram|cache|ssd|hd|placa[- ]m[ãa]e|barramento|bios|uefi|fonte de alimenta[çc][ãa]o|perif[ée]rico|impressora)\b'
+    "Suporte e Aplicativos de Escritório": '(?i)\b(word|excel|calc|writer|libreoffice|microsoft 365|planilha|f[óo]rmula|navegador|browser|correio eletr[ôo]nico|e-mail|atendimento ao usu[áa]rio|help desk|service desk)\b'

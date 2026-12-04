@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Warm Archival Ivory — Low-fatigue daylight reading */
+    --canvas: 40 24% 96%;
+    --surface: 42 33% 99%;
+    --surface-muted: 38 18% 92%;
+    --ink: 30 10% 10%;
+    --ink-muted: 32 7% 37%;
+    --ink-subtle: 32 6% 54%;
+    --line: 36 16% 86%;
+    --accent: 166 72% 22%;
+    --accent-foreground: 42 33% 99%;
+    --accent-soft: 164 44% 92%;
+  }
+
+  .dark {
+    /* Obsidian Low-Glare Study Room — Zero halation night mode */
+    --canvas: 222 18% 7%;
+    --surface: 222 17% 10.5%;
+    --surface-muted: 222 15% 14.5%;
+    --ink: 216 18% 93%;
+    --ink-muted: 218 11% 63%;
+    --ink-subtle: 218 10% 45%;
+    --line: 220 15% 18.5%;
+    --accent: 160 64% 52%;
+    --accent-foreground: 222 22% 8%;
+    --accent-soft: 162 42% 15%;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: hsl(var(--canvas));
+    color: hsl(var(--ink));
+  }
+
+  body {
+    background-color: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle archival paper grain overlay */
+.bg-atelier-grain {
+  background-image: radial-gradient(hsl(var(--ink) / 0.035) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Tactile keyboard shortcut keycap */
+.kbd-cap {
+  @apply inline-flex items-center justify-center rounded border border-line bg-surface-muted/80 px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none text-ink-muted shadow-[0_1px_0_0_hsl(var(--line))];
+}
+
+/* Refined custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--line));
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--ink-subtle));
+}

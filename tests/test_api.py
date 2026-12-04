@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+import pytest
+from fastapi.testclient import TestClient
+
+import backend.database as db_mod
+from backend.main import app
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    # Copy real populated DB into tmp_path so tests exercise the 516 extracted questions safely
+    real_db = Path(__file__).resolve().parent.parent / "data" / "fapec_estudos.db"
+    test_db = tmp_path / "test_fapec.db"
+    shutil.copy2(real_db, test_db)
+    monkeypatch.setattr(db_mod, "DB_PATH", test_db)
+    with TestClient(app) as c:
+        yield c
+
+
+def test_health_and_areas(client: TestClient) -> None:
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    areas = client.get("/api/areas").json()
+    assert len(areas) >= 5
+    total = sum(a["total_questoes"] for a in areas)
+    assert total >= 515
+
+
+def test_answering_and_erradas_queue_lifecycle(client: TestClient) -> None:
+    qs = client.get("/api/questoes", params={"status": "ineditas", "limit": 5}).json()
+    assert qs["total"] >= 515
+    q = qs["items"][0]
+    qid = q["id"]
+    correct = q["gabarito"]
+    wrong = next(opt for opt in ("A", "B", "C", "D", "E") if opt != correct)
+
+    # 1. Answer wrongly -> enters 'erradas' queue
+    r1 = client.post(f"/api/questoes/{qid}/responder", json={"alternativa_escolhida": wrong})
+    assert r1.status_code == 200
+    assert r1.json()["acertou"] is False
+    assert r1.json()["gabarito_correto"] == correct
+
+    erradas = client.get("/api/questoes", params={"status": "erradas"}).json()
+    assert erradas["total"] == 1
+    assert erradas["items"][0]["id"] == qid
+    assert erradas["items"][0]["ultimo_status"] == "errou"
+
+    desemp = client.get("/api/desempenho").json()
+    assert desemp["fila_erradas"] == 1
+    assert desemp["total_erros"] == 1
+
+    # 2. Answer rightly on retry -> automatically leaves 'erradas' queue!
+    r2 = client.post(f"/api/questoes/{qid}/responder", json={"alternativa_escolhida": correct})
+    assert r2.status_code == 200
+    assert r2.json()["acertou"] is True
+    assert r2.json()["total_tentativas"] == 2
+
+    erradas_after = client.get("/api/questoes", params={"status": "erradas"}).json()
+    assert erradas_after["total"] == 0
+
+    acertadas_after = client.get("/api/questoes", params={"status": "acertadas"}).json()
+    assert acertadas_after["total"] == 1
+    assert acertadas_after["items"][0]["id"] == qid
+
+
+def test_problem_reporting_and_inline_curation(client: TestClient) -> None:
+    q = client.get("/api/questoes", params={"limit": 1}).json()["items"][0]
+    qid = q["id"]
+
+    rep = client.patch(
+        f"/api/questoes/{qid}/reportar",
+        json={"descricao_problema": "Texto cortado na alternativa C"},
+    )
+    assert rep.status_code == 200
+    assert rep.json()["tem_problema"] is True
+
+    probs = client.get("/api/problemas").json()
+    assert any(p["id"] == qid for p in probs)
+
+    fixed = client.put(
+        f"/api/questoes/{qid}/corrigir",
+        json={
+            "enunciado": q["enunciado"] + " [Revisado]",
+            "resolver_problema": True,
+        },
+    )
+    assert fixed.status_code == 200
+    assert fixed.json()["tem_problema"] is False
+    assert fixed.json()["descricao_problema"] is None
+    assert fixed.json()["enunciado"].endswith("[Revisado]")
+
+    probs_after = client.get("/api/problemas").json()
+    assert not any(p["id"] == qid for p in probs_after)
+
+
+def test_static_pdf_and_asset_serving(client: TestClient) -> None:
+    qs = client.get("/api/questoes", params={"limit": 100}).json()["items"]
+    sample = qs[0]
+    pdf_resp = client.get(f"/pdfs/{sample['pdf_origem_path']}")
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.headers["content-type"] == "application/pdf"
+
+    with_img = next((x for x in qs if x["imagem_path"]), None)
+    if with_img:
+        img_resp = client.get(f"/assets/{with_img['imagem_path']}")
+        assert img_resp.status_code == 200
+        assert "image/png" in img_resp.headers["content-type"]
