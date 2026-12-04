@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   ExternalLink,
+  FileCheck2,
   FileText,
   Save,
   Sparkles,
@@ -210,16 +211,34 @@ export const ProblemasPage: React.FC<ProblemasPageProps> = ({ areas, onResolved 
                   <p className="font-mono text-xs text-ink-subtle">{activeQuestao.id}</p>
                 </div>
 
-                <a
-                  href={getPdfPageUrl(activeQuestao.pdf_origem_path, activeQuestao.pagina_pdf)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-accent/50 transition-colors"
-                >
-                  <FileText className="h-3.5 w-3.5 text-accent" />
-                  <span>Conferir PDF Original (p.{activeQuestao.pagina_pdf})</span>
-                  <ExternalLink className="h-3 w-3 text-ink-subtle" />
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={getPdfPageUrl(activeQuestao.pdf_origem_path, activeQuestao.pagina_pdf)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-accent/50 transition-colors"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-accent" />
+                    <span>Prova PDF (p.{activeQuestao.pagina_pdf})</span>
+                    <ExternalLink className="h-3 w-3 text-ink-subtle" />
+                  </a>
+
+                  {activeQuestao.gabarito_pdf_path && (
+                    <a
+                      href={getPdfPageUrl(
+                        activeQuestao.gabarito_pdf_path,
+                        activeQuestao.pagina_gabarito ?? 1,
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-accent/50 transition-colors"
+                    >
+                      <FileCheck2 className="h-3.5 w-3.5 text-accent" />
+                      <span>Gabarito PDF (p.{activeQuestao.pagina_gabarito ?? 1})</span>
+                      <ExternalLink className="h-3 w-3 text-ink-subtle" />
+                    </a>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

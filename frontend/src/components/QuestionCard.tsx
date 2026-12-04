@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileText,
+  FileCheck2,
   Flag,
   ChevronDown,
   ChevronUp,
@@ -66,6 +67,9 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
   const imageUrl = getAssetUrl(questao.imagem_path);
   const pdfUrl = getPdfPageUrl(questao.pdf_origem_path, questao.pagina_pdf);
+  const gabaritoUrl = questao.gabarito_pdf_path
+    ? getPdfPageUrl(questao.gabarito_pdf_path, questao.pagina_gabarito ?? 1)
+    : null;
 
   const renderHistoryBadge = () => {
     if (questao.ultimo_status === 'acertou') {
@@ -128,13 +132,29 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                   href={pdfUrl}
                   target="_blank"
                   rel="noreferrer"
-                  title={`Abrir PDF original na página ${questao.pagina_pdf} (Atalho: P)`}
+                  title={`Abrir PDF da prova na página ${questao.pagina_pdf} (Atalho: P)`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas/70 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-accent/40 hover:text-ink transition-colors"
                 >
                   <FileText className="h-3.5 w-3.5 text-accent" />
-                  <span>Ver PDF</span>
+                  <span>Prova</span>
                   <span className="font-mono text-[10px] text-ink-subtle">p.{questao.pagina_pdf}</span>
                 </a>
+
+                {gabaritoUrl && (
+                  <a
+                    href={gabaritoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={`Abrir PDF do gabarito oficial na página ${questao.pagina_gabarito ?? 1} (Atalho: G)`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas/70 px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-accent/40 hover:text-ink transition-colors"
+                  >
+                    <FileCheck2 className="h-3.5 w-3.5 text-accent" />
+                    <span>Gabarito</span>
+                    <span className="font-mono text-[10px] text-ink-subtle">
+                      p.{questao.pagina_gabarito ?? 1}
+                    </span>
+                  </a>
+                )}
 
                 <button
                   type="button"
@@ -424,7 +444,10 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           <kbd className="kbd-cap">←</kbd> <kbd className="kbd-cap">→</kbd> navegar
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <kbd className="kbd-cap">P</kbd> abrir PDF
+          <kbd className="kbd-cap">P</kbd> abrir prova
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <kbd className="kbd-cap">G</kbd> abrir gabarito
         </span>
         <span className="inline-flex items-center gap-1.5">
           <kbd className="kbd-cap">R</kbd> reportar defeito

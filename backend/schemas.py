@@ -29,6 +29,8 @@ class QuestaoOut(BaseModel):
     gabarito: str
     pdf_origem_path: str
     pagina_pdf: int
+    gabarito_pdf_path: str | None = None
+    pagina_gabarito: int | None = None
     tem_problema: bool
     descricao_problema: str | None = None
     ultimo_status: UltimoStatus = "inedita"

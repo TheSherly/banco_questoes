@@ -24,6 +24,8 @@ export interface Questao {
   gabarito: AlternativaLetra;
   pdf_origem_path: string;
   pagina_pdf: number;
+  gabarito_pdf_path: string | null;
+  pagina_gabarito: number | null;
   tem_problema: boolean;
   descricao_problema: string | null;
   ultimo_status: UltimoStatus;

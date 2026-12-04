@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS questoes (
     gabarito TEXT NOT NULL,
     pdf_origem_path TEXT NOT NULL,
     pagina_pdf INTEGER NOT NULL,
+    gabarito_pdf_path TEXT,
+    pagina_gabarito INTEGER,
     tem_problema BOOLEAN NOT NULL DEFAULT 0,
     descricao_problema TEXT,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -81,3 +83,9 @@ def init_db(db_path: Path | None = None) -> None:
     ensure_directories()
     with db_session(db_path) as conn:
         conn.executescript(SCHEMA_SQL)
+        # Safe additive migration for existing SQLite databases
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(questoes)").fetchall()}
+        if "gabarito_pdf_path" not in cols:
+            conn.execute("ALTER TABLE questoes ADD COLUMN gabarito_pdf_path TEXT;")
+        if "pagina_gabarito" not in cols:
+            conn.execute("ALTER TABLE questoes ADD COLUMN pagina_gabarito INTEGER;")

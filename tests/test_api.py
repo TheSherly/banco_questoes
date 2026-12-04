@@ -108,6 +108,18 @@ def test_static_pdf_and_asset_serving(client: TestClient) -> None:
     assert pdf_resp.status_code == 200
     assert pdf_resp.headers["content-type"] == "application/pdf"
 
+    assert sample["gabarito_pdf_path"] is not None
+    assert sample["pagina_gabarito"] is not None and sample["pagina_gabarito"] >= 1
+    gab_resp = client.get(f"/pdfs/{sample['gabarito_pdf_path']}")
+    assert gab_resp.status_code == 200
+    assert gab_resp.headers["content-type"] == "application/pdf"
+
+    # Multi-page gabarito check: MPMS Q01 is on page 4, Q45 is on page 5
+    mpms_q1 = client.get("/api/questoes/2023_mpms_res_ti_q01").json()
+    mpms_q45 = client.get("/api/questoes/2023_mpms_res_ti_q45").json()
+    assert mpms_q1["pagina_gabarito"] == 4
+    assert mpms_q45["pagina_gabarito"] == 5
+
     with_img = next((x for x in qs if x["imagem_path"]), None)
     if with_img:
         img_resp = client.get(f"/assets/{with_img['imagem_path']}")

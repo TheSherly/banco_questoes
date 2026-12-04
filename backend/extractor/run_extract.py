@@ -88,6 +88,7 @@ def run_extraction(reset_questions: bool = False) -> dict[str, int]:
                 continue
 
             rel_pdf_path = str(prova_path.relative_to(DATA_DIR)).replace("\\", "/")
+            rel_gab_path = str(gab_path.relative_to(DATA_DIR)).replace("\\", "/")
             doc = pymupdf.open(str(prova_path))
             doc_decoders = font_decoder.build_doc_font_decoders(doc)
 
@@ -157,14 +158,19 @@ def run_extraction(reset_questions: bool = False) -> dict[str, int]:
                     tem_prob = int(existing["tem_problema"]) if existing else 0
                     desc_prob = existing["descricao_problema"] if existing else None
 
+                    gab_page = (
+                        (gab_res.question_pages or {}).get(pq.numero, gab_res.cargo_page)
+                    )
+
                     conn.execute(
                         """
                         INSERT INTO questoes (
                             id, banca, orgao, ano, cargo, numero_questao,
                             area_conhecimento, topicos, texto_apoio, enunciado,
                             imagem_path, alternativas, gabarito,
-                            pdf_origem_path, pagina_pdf, tem_problema, descricao_problema
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            pdf_origem_path, pagina_pdf, gabarito_pdf_path, pagina_gabarito,
+                            tem_problema, descricao_problema
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(id) DO UPDATE SET
                             banca = excluded.banca,
                             orgao = excluded.orgao,
@@ -179,7 +185,9 @@ def run_extraction(reset_questions: bool = False) -> dict[str, int]:
                             alternativas = excluded.alternativas,
                             gabarito = excluded.gabarito,
                             pdf_origem_path = excluded.pdf_origem_path,
-                            pagina_pdf = excluded.pagina_pdf
+                            pagina_pdf = excluded.pagina_pdf,
+                            gabarito_pdf_path = excluded.gabarito_pdf_path,
+                            pagina_gabarito = excluded.pagina_gabarito
                         """,
                         (
                             qid,
@@ -197,6 +205,8 @@ def run_extraction(reset_questions: bool = False) -> dict[str, int]:
                             letter,
                             rel_pdf_path,
                             pq.pagina_pdf,
+                            rel_gab_path,
+                            gab_page,
                             tem_prob,
                             desc_prob,
                         ),

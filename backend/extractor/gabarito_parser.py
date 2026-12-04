@@ -16,6 +16,8 @@ class GabaritoResult:
     valid_answers: dict[int, str]
     annulled_questions: set[int]
     raw_entries: dict[int, str]
+    cargo_page: int = 1
+    question_pages: dict[int, int] | None = None
 
 
 def _norm(s: str) -> str:
@@ -70,7 +72,7 @@ def _load_gabarito_text(gabarito_pdf_path: Path) -> str:
 
     page_texts: list[str] = []
     with pdfplumber.open(str(gabarito_pdf_path)) as pdf:
-        for page in pdf.pages:
+        for idx, page in enumerate(pdf.pages, start=1):
             txt = page.extract_text(x_tolerance=2, y_tolerance=3) or ""
             tables = page.extract_tables() or []
             table_str = ""
@@ -81,7 +83,7 @@ def _load_gabarito_text(gabarito_pdf_path: Path) -> str:
             combined = _clean_page_noise(txt)
             if table_str and not re.search(r"\b1\s*[-–.]\s*[A-E*]", combined):
                 combined += "\n" + _clean_page_noise(table_str)
-            page_texts.append(combined)
+            page_texts.append(f"\n<<<GAB_PAGE:{idx}>>>\n" + combined)
 
     full_text = "\n".join(page_texts)
     _GABARITO_TEXT_CACHE[cache_key] = full_text
@@ -111,74 +113,82 @@ def parse_gabarito_for_cargo(
     if anexo2_match:
         work_text = work_text[: anexo2_match.start()]
 
+    def _page_at_offset(text_src: str, pos: int) -> int:
+        markers = list(re.finditer(r"<<<GAB_PAGE:(\d+)>>>", text_src[: pos + 1]))
+        return int(markers[-1].group(1)) if markers else 1
+
     # Split into cargo sections starting with "CARGO:" or standalone uppercase cargo headers
     cargo_pattern = re.compile(
-        r"(?:^|\n)\s*(CARGO\s*:\s*[^\n]+(?:\n(?!(?:\s*\d{1,2}\s*[-–.]\s*(?:[A-E*]|\bANULAD|\bNULA)))[^\n]+)*)",
+        r"(?:^|\n)\s*(CARGO\s*:\s*[^\n]+(?:\n(?!(?:\s*\d{1,2}\s*[-–.]\s*(?:[A-E*]|\bANULAD|\bNULA)|<<<GAB_PAGE:))[^\n]+)*)",
         re.I,
     )
     matches = list(cargo_pattern.finditer(work_text))
 
-    sections: list[tuple[str, str]] = []
+    sections: list[tuple[str, str, int]] = []
     if matches:
         for i, m in enumerate(matches):
-            hdr = re.sub(r"\s+", " ", m.group(1)).strip()
+            hdr = re.sub(r"<<<GAB_PAGE:\d+>>>", "", m.group(1))
+            hdr = re.sub(r"\s+", " ", hdr).strip()
             body_start = m.end()
             body_end = matches[i + 1].start() if (i + 1 < len(matches)) else len(work_text)
-            sections.append((hdr, work_text[body_start:body_end]))
+            sections.append((hdr, work_text[body_start:body_end], _page_at_offset(work_text, m.start())))
     else:
-        # Fallback for editais without "CARGO:" prefix (e.g., standalone cargo line above "1. A")
         alt_pattern = re.compile(r"(?:^|\n)\s*([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ\s/\-]{6,})\n(?=\s*1\s*[-–.])")
         alt_matches = list(alt_pattern.finditer(work_text))
         for i, m in enumerate(alt_matches):
             hdr = re.sub(r"\s+", " ", m.group(1)).strip()
             body_start = m.end()
             body_end = alt_matches[i + 1].start() if (i + 1 < len(alt_matches)) else len(work_text)
-            sections.append((hdr, work_text[body_start:body_end]))
+            sections.append((hdr, work_text[body_start:body_end], _page_at_offset(work_text, m.start())))
 
     norm_target = _norm(gabarito_match_hint or target_cargo)
     code_str = str(target_code).strip() if target_code else None
 
-    chosen: tuple[str, str] | None = None
-    for hdr, body in sections:
+    chosen: tuple[str, str, int] | None = None
+    for hdr, body, cpage in sections:
         norm_hdr = _norm(hdr)
         if code_str and re.search(rf"\b{re.escape(code_str)}\b", norm_hdr):
-            chosen = (hdr, body)
+            chosen = (hdr, body, cpage)
             break
         if not code_str and norm_target and norm_target in norm_hdr:
-            chosen = (hdr, body)
+            chosen = (hdr, body, cpage)
             break
 
-    # Relaxed token match only when no numeric code was specified and all significant TI tokens match
     if chosen is None and not code_str:
         target_tokens = [t for t in re.split(r"[^A-Z0-9]+", norm_target) if len(t) >= 4 and t not in {"PARA", "AREA"}]
-        for hdr, body in sections:
+        for hdr, body, cpage in sections:
             norm_hdr = _norm(hdr)
             if target_tokens and all(tok in norm_hdr for tok in target_tokens):
-                chosen = (hdr, body)
+                chosen = (hdr, body, cpage)
                 break
 
     if chosen is None:
         return None
 
-    chosen_hdr, chosen_body = chosen
+    chosen_hdr, chosen_body, cargo_page = chosen
     pair_re = re.compile(
-        r"(?<!\d)(\d{1,3})\s*[-–.]\s*(ANULADA|NULA|\*|[A-Z])(?![A-Za-z0-9])",
+        r"<<<GAB_PAGE:(\d+)>>>|(?<!\d)(\d{1,3})\s*[-–.]\s*(ANULADA|NULA|\*|[A-Z])(?![A-Za-z0-9])",
         re.I,
     )
 
     raw_entries: dict[int, str] = {}
     valid_answers: dict[int, str] = {}
     annulled: set[int] = set()
+    question_pages: dict[int, int] = {}
+    cur_page = cargo_page
 
     for pm in pair_re.finditer(chosen_body):
-        qnum = int(pm.group(1))
-        val = pm.group(2).strip().upper()
+        if pm.group(1) is not None:
+            cur_page = int(pm.group(1))
+            continue
+        qnum = int(pm.group(2))
+        val = pm.group(3).strip().upper()
         if qnum < 1 or qnum > 120:
             continue
-        # Stop if sequence restarted or hit unrelated numbers after full table
         if qnum in raw_entries:
             continue
         raw_entries[qnum] = val
+        question_pages[qnum] = cur_page
         if val in VALID_LETTERS:
             valid_answers[qnum] = val
         else:
@@ -192,4 +202,6 @@ def parse_gabarito_for_cargo(
         valid_answers=valid_answers,
         annulled_questions=annulled,
         raw_entries=raw_entries,
+        cargo_page=cargo_page,
+        question_pages=question_pages,
     )

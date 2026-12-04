@@ -193,6 +193,15 @@ export const HomePage: React.FC<HomePageProps> = ({
         );
         return;
       }
+      if (upper === 'G' && currentQuestao.gabarito_pdf_path) {
+        e.preventDefault();
+        window.open(
+          getPdfPageUrl(currentQuestao.gabarito_pdf_path, currentQuestao.pagina_gabarito ?? 1),
+          '_blank',
+          'noopener,noreferrer',
+        );
+        return;
+      }
       if (upper === 'R') {
         e.preventDefault();
         setReportingQuestao(currentQuestao);

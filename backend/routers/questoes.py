@@ -72,6 +72,12 @@ def row_to_questao_out(row: sqlite3.Row) -> QuestaoOut:
         gabarito=row["gabarito"],
         pdf_origem_path=row["pdf_origem_path"],
         pagina_pdf=int(row["pagina_pdf"]),
+        gabarito_pdf_path=row["gabarito_pdf_path"] if "gabarito_pdf_path" in row.keys() else None,
+        pagina_gabarito=(
+            int(row["pagina_gabarito"])
+            if "pagina_gabarito" in row.keys() and row["pagina_gabarito"] is not None
+            else None
+        ),
         tem_problema=bool(row["tem_problema"]),
         descricao_problema=row["descricao_problema"],
         ultimo_status=ultimo_status,
