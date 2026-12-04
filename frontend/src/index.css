@@ -12,9 +12,9 @@
     --ink-muted: 32 7% 37%;
     --ink-subtle: 32 6% 54%;
     --line: 36 16% 86%;
-    --accent: 166 72% 22%;
-    --accent-foreground: 42 33% 99%;
-    --accent-soft: 164 44% 92%;
+    --accent: 0 0% 87%;
+    --accent-foreground: 30 10% 10%;
+    --accent-soft: 0 0% 91%;
   }
 
   .dark {
@@ -26,9 +26,9 @@
     --ink-muted: 218 11% 63%;
     --ink-subtle: 218 10% 45%;
     --line: 220 15% 18.5%;
-    --accent: 160 64% 52%;
+    --accent: 0 0% 87%;
     --accent-foreground: 222 22% 8%;
-    --accent-soft: 162 42% 15%;
+    --accent-soft: 0 0% 19%;
   }
 
   html {
@@ -54,6 +54,38 @@
 /* Tactile keyboard shortcut keycap */
 .kbd-cap {
   @apply inline-flex items-center justify-center rounded border border-line bg-surface-muted/80 px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none text-ink-muted shadow-[0_1px_0_0_hsl(var(--line))];
+}
+
+/* Smooth continuous rotation for sidebar brand wheel */
+@keyframes brand-wheel-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.brand-wheel-spin {
+  animation: brand-wheel-rotate 14s linear infinite;
+  will-change: transform;
+}
+
+/* Periodic table neon black & white brand tiles */
+.periodic-tile {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 0 7px rgba(255, 255, 255, 0.34),
+    0 0 14px rgba(255, 255, 255, 0.12),
+    inset 0 0 4px rgba(255, 255, 255, 0.16);
+}
+
+.periodic-glow-text {
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.72),
+    0 0 12px rgba(255, 255, 255, 0.32);
 }
 
 /* Refined custom scrollbars */

@@ -105,29 +105,29 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           animate={{ opacity: 1, x: 0, y: 0 }}
           exit={{ opacity: 0, x: direction >= 0 ? -10 : 10, y: -4 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[780px] mx-auto rounded-2xl border border-line bg-surface shadow-editorial dark:shadow-editorial-dark overflow-hidden"
+          className="w-full max-w-[960px] mx-auto rounded-2xl border border-line bg-surface shadow-editorial dark:shadow-editorial-dark overflow-hidden"
         >
           {/* Editorial Top Hairline */}
           <div className="h-1 w-full bg-gradient-to-r from-accent via-accent/60 to-transparent" />
 
           {/* Header */}
           <header className="border-b border-line px-5 py-4 sm:px-8 sm:py-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-lg bg-ink px-2.5 py-1 font-mono text-xs font-bold tracking-tight text-surface">
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap sm:flex-nowrap items-center gap-2">
+                <span className="inline-flex shrink-0 items-center rounded-lg bg-ink px-2.5 py-1 font-mono text-xs font-bold tracking-tight text-surface">
                   Q.{String(questao.numero_questao).padStart(2, '0')}
                 </span>
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <span className="shrink-0 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   {questao.orgao} · {questao.ano}
                 </span>
-                <span className="text-ink-subtle">•</span>
-                <span className="rounded-md bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                <span className="shrink-0 text-ink-subtle">•</span>
+                <span className="truncate rounded-md bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
                   {questao.area_conhecimento}
                 </span>
-                {renderHistoryBadge()}
+                <span className="shrink-0">{renderHistoryBadge()}</span>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <a
                   href={pdfUrl}
                   target="_blank"
@@ -433,7 +433,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       </AnimatePresence>
 
       {/* Keyboard Legend Strip */}
-      <div className="w-full max-w-[780px] mx-auto mt-3 hidden sm:flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-ink-subtle">
+      <div className="w-full max-w-[960px] mx-auto mt-3 hidden sm:flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-ink-subtle">
         <span className="inline-flex items-center gap-1.5">
           <kbd className="kbd-cap">A</kbd>–<kbd className="kbd-cap">E</kbd> selecionar opção
         </span>

@@ -134,7 +134,7 @@ def listar_questoes(
     ordem: Literal["sequencial", "aleatoria"] = Query("sequencial"),
     orgao: str | None = Query(None),
     ano: int | None = Query(None),
-    limit: int = Query(500, ge=1, le=1000),
+    limit: int = Query(1000, ge=1, le=10000),
     offset: int = Query(0, ge=0),
 ) -> QuestoesListResponse:
     where_clauses: list[str] = []

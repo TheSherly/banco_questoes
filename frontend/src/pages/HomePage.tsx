@@ -70,7 +70,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         status: selectedStatus,
         busca: debouncedSearch,
         ordem,
-        limit: 600,
+        limit: 1000,
       })
       .then((res) => {
         if (cancelled) return;
@@ -242,12 +242,11 @@ export const HomePage: React.FC<HomePageProps> = ({
         ordem={ordem}
         onToggleShuffle={handleToggleShuffle}
         erradasCount={erradasCount}
-        totalFiltered={totalFiltered}
       />
 
       {/* Progress Strip */}
       {!loading && questoes.length > 0 && (
-        <div className="w-full max-w-[780px] mx-auto flex items-center gap-3">
+        <div className="w-full max-w-[960px] mx-auto flex items-center gap-3">
           <span className="font-mono text-xs font-medium text-ink-muted shrink-0">
             {currentIndex + 1} <span className="text-ink-subtle">/ {questoes.length}</span>
           </span>
@@ -261,19 +260,22 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => setShuffleTick((t) => t + 1)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink transition-colors shrink-0"
               title="Reembaralhar fila atual"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reembaralhar</span>
             </button>
           )}
+          <span className="font-mono text-xs text-ink-subtle shrink-0">
+            {totalFiltered} {totalFiltered === 1 ? 'questão filtrada' : 'questões filtradas'}
+          </span>
         </div>
       )}
 
       {/* Main Workspace State */}
       {loading ? (
-        <div className="w-full max-w-[780px] mx-auto rounded-2xl border border-line bg-surface p-8 space-y-5 animate-pulse">
+        <div className="w-full max-w-[960px] mx-auto rounded-2xl border border-line bg-surface p-8 space-y-5 animate-pulse">
           <div className="h-6 w-1/3 rounded bg-surface-muted" />
           <div className="space-y-2.5">
             <div className="h-4 w-full rounded bg-surface-muted" />
@@ -287,11 +289,11 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       ) : error ? (
-        <div className="w-full max-w-[780px] mx-auto rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center">
+        <div className="w-full max-w-[960px] mx-auto rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center">
           <p className="text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p>
         </div>
       ) : !currentQuestao ? (
-        <div className="w-full max-w-[780px] mx-auto rounded-2xl border border-line bg-surface px-6 py-14 text-center space-y-4 shadow-editorial dark:shadow-editorial-dark">
+        <div className="w-full max-w-[960px] mx-auto rounded-2xl border border-line bg-surface px-6 py-14 text-center space-y-4 shadow-editorial dark:shadow-editorial-dark">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
             <BookOpen className="h-6 w-6" />
           </div>

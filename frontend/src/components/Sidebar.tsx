@@ -89,17 +89,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           >
             {!isCompact && (
-              <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground font-serif text-lg font-bold tracking-tight shadow-sm">
-                  F
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black ring-1 ring-white/30 shadow-[0_0_8px_rgba(255,255,255,0.28)]">
+                  <img
+                    src="/brand-wheel.png?v=2"
+                    alt="Logo"
+                    className="h-full w-full rounded-full object-contain p-0.5 brand-wheel-spin select-none"
+                    draggable={false}
+                  />
                 </div>
-                <div className="leading-tight">
-                  <span className="block font-serif text-[17px] font-semibold tracking-tight text-ink">
-                    FAPEC Questões
-                  </span>
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-                    Atelier de Estudo
-                  </span>
+                <div
+                  className="flex items-center gap-1"
+                  aria-label="GeNiUS"
+                  title="GeNiUS"
+                >
+                  {[
+                    { number: '32', symbol: 'Ge' },
+                    { number: '28', symbol: 'Ni' },
+                    { number: '92', symbol: 'U' },
+                    { number: '16', symbol: 'S' },
+                  ].map((el) => (
+                    <div
+                      key={el.symbol}
+                      className="periodic-tile flex h-8 w-8 flex-col items-center justify-center rounded-[4px] leading-none select-none"
+                    >
+                      <span className="periodic-glow-text font-mono text-[7px] font-medium text-white/85">
+                        {el.number}
+                      </span>
+                      <span className="periodic-glow-text mt-0.5 font-sans text-[12px] font-bold tracking-tight text-white">
+                        {el.symbol}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -208,44 +229,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        {/* Footer: Theme Toggle & Shortcut Hint */}
-        <div className="border-t border-line p-3 space-y-2.5">
+        {/* Footer: Theme Toggle */}
+        <div className={cn('border-t border-line p-3 flex', isCompact ? 'justify-center' : 'justify-start')}>
           <button
             type="button"
             onClick={onToggleDarkMode}
-            className={cn(
-              'flex w-full items-center rounded-xl border border-line bg-canvas/60 px-3 py-2 text-xs font-medium text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors',
-              isCompact ? 'justify-center px-0' : 'justify-between',
-            )}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-canvas/60 text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors"
             title={darkMode ? 'Alternar para Modo Claro (Papel)' : 'Alternar para Modo Escuro (Obsidiana)'}
+            aria-label={darkMode ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro'}
           >
-            <span className="flex items-center gap-2.5">
-              {darkMode ? (
-                <Sun className="h-4 w-4 text-amber-400" />
-              ) : (
-                <Moon className="h-4 w-4 text-ink-muted" />
-              )}
-              {!isCompact && <span>{darkMode ? 'Modo Papel Claro' : 'Modo Noturno'}</span>}
-            </span>
-            {!isCompact && (
-              <span className="font-mono text-[10px] uppercase text-ink-subtle">
-                {darkMode ? 'ON' : 'OFF'}
-              </span>
+            {darkMode ? (
+              <Sun className="h-4 w-4 text-amber-400" />
+            ) : (
+              <Moon className="h-4 w-4 text-ink-muted" />
             )}
           </button>
-
-          {!isCompact && (
-            <div className="rounded-lg bg-surface-muted/50 px-3 py-2 text-[11px] text-ink-subtle leading-relaxed">
-              <div className="flex items-center justify-between">
-                <span>Marcar opção</span>
-                <span className="font-mono text-ink-muted">A – E</span>
-              </div>
-              <div className="mt-1 flex items-center justify-between">
-                <span>Confirmar / Avançar</span>
-                <span className="font-mono text-ink-muted">Enter · →</span>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     );
