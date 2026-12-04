@@ -2,6 +2,11 @@
 areas_normalizacao:
   "LÍNGUA PORTUGUESA": "Língua Portuguesa"
   "LINGUA PORTUGUESA": "Língua Portuguesa"
+  "LÍNGUA INGLESA": "Língua Inglesa"
+  "LINGUA INGLESA": "Língua Inglesa"
+  "INGLÊS": "Língua Inglesa"
+  "INGLES": "Língua Inglesa"
+  "LÍNGUA ESPANHOLA": "Língua Espanhola"
   "RACIOCÍNIO LÓGICO": "Raciocínio Lógico e Matemático"
   "RACIOCINIO LOGICO": "Raciocínio Lógico e Matemático"
   "MATEMÁTICA": "Raciocínio Lógico e Matemático"
@@ -25,6 +30,12 @@ topicos:
     "Sintaxe e Período Composto": '(?i)\b(ora[çc][ãa]o|subordinada|coordenada|sujeito|predicado|objeto direto|objeto indireto|adjunto|aposto|vocativo|sint[áa]tic[oa])\b'
     "Semântica e Figuras de Linguagem": '(?i)\b(sin[ôo]nimo|ant[ôo]nimo|sentido figurado|met[áa]fora|ironia|conota[çc][ãa]o|denota[çc][ãa]o|sem[âa]ntic[oa])\b'
     "Redação Oficial": '(?i)\b(reda[çc][ãa]o oficial|manual de reda[çc][ãa]o|vossa senhoria|vossa excel[êe]ncia|of[íi]cio|memorando|impessoalidade)\b'
+
+  "Língua Inglesa":
+    "Interpretação de Texto (Inglês)": '(?i)\b(assunto abordado|sentido global|de acordo com o texto|texto i|according to|main idea|compreens[ãa]o|responda corretamente)\b'
+    "Tempos Verbais (Inglês)": '(?i)\b(tempo verbal|simple past|simple present|present perfect|past continuous|future|modal|verb[oa]s?)\b'
+    "Vocabulário e Cognatos": '(?i)\b(cognat[oa]s?|falsos cognatos|false friends|sin[ôo]nimo|significado|tradu[çc][ãa]o|express[ãa]o)\b'
+    "Conjunções, Preposições e Gramática": '(?i)\b(conjun[çc][õo]es|preposi[çc][õo]es|pronome|adjetivo|adv[ée]rbio|comparativ|superlativ|voz passiva)\b'
 
   "Raciocínio Lógico e Matemático":
     "Lógica Proposicional": '(?i)\b(proposi[çc][ãa]o|tabela[- ]verdade|tautologia|contradi[çc][ãa]o|conting[êe]ncia|nega[çc][ãa]o|equival[êe]ncia|se,? ent[ãa]o|bicondicional|disjun[çc][ãa]o|conjun[çc][ãa]o)\b'

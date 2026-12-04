@@ -21,6 +21,7 @@ import {
   Questao,
   ResponderResponse,
 } from '@/api/client';
+import { SupportTextView } from '@/components/SupportTextView';
 import { cn } from '@/lib/utils';
 
 const LETTERS: AlternativaLetra[] = ['A', 'B', 'C', 'D', 'E'];
@@ -204,8 +205,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-line px-4 py-4 sm:px-5 font-serif text-[16.5px] leading-[1.75] text-ink/90 whitespace-pre-line">
-                        {questao.texto_apoio}
+                      <div className="border-t border-line px-4 py-4 sm:px-6 sm:py-5">
+                        <SupportTextView text={questao.texto_apoio} />
                       </div>
                     </motion.div>
                   )}

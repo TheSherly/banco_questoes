@@ -19,11 +19,19 @@ class LayoutLine:
     text: str
     area: str
     is_bold: bool = False
+    font_size: float = 10.0
+    is_italic: bool = False
 
 
 KNOWN_AREA_PREFIXES = (
     "LÍNGUA PORTUGUESA",
     "LINGUA PORTUGUESA",
+    "LÍNGUA INGLESA",
+    "LINGUA INGLESA",
+    "INGLÊS",
+    "INGLES",
+    "LÍNGUA ESPANHOLA",
+    "LINGUA ESPANHOLA",
     "RACIOCÍNIO LÓGICO",
     "RACIOCINIO LOGICO",
     "MATEMÁTICA",
@@ -61,6 +69,10 @@ def normalize_area_name(raw_banner: str, area_map: dict[str, str]) -> str:
 
     if "PORTUGUES" in up_no_acc:
         return "Língua Portuguesa"
+    if "INGLES" in up_no_acc:
+        return "Língua Inglesa"
+    if "ESPANHOL" in up_no_acc:
+        return "Língua Espanhola"
     if "LOGICO" in up_no_acc or "MATEMATICA" in up_no_acc:
         return "Raciocínio Lógico e Matemático"
     if "LEGISLACAO" in up_no_acc or "ETICA" in up_no_acc or "ADMINISTRACAO PUBLICA" in up_no_acc:
@@ -95,10 +107,10 @@ def _is_noise_header_footer(text: str, y0: float, y1: float, page_h: float) -> b
 def _extract_page_raw_lines(
     page: pymupdf.Page,
     font_decoders: dict[str, dict[int, str]],
-) -> list[tuple[float, float, float, float, str, bool]]:
-    """Extract lines as (x0, y0, x1, y1, text, is_bold) using deterministic glyph decoding when needed."""
+) -> list[tuple[float, float, float, float, str, bool, float, bool]]:
+    """Extract lines as (x0, y0, x1, y1, text, is_bold, font_size, is_italic)."""
     page_h = page.rect.height
-    results: list[tuple[float, float, float, float, str, bool]] = []
+    results: list[tuple[float, float, float, float, str, bool, float, bool]] = []
 
     if font_decoders:
         flags = (
@@ -116,11 +128,14 @@ def _extract_page_raw_lines(
                 pieces: list[str] = []
                 prev_x1: float | None = None
                 bold_chars = 0
+                italic_chars = 0
+                size_weighted = 0.0
                 total_chars = 0
                 for span in line.get("spans", []):
                     fn = span.get("font", "")
                     fsize = float(span.get("size", 10.0))
                     is_span_bold = "bold" in fn.lower() or bool(span.get("flags", 0) & 16)
+                    is_span_italic = "italic" in fn.lower() or "oblique" in fn.lower() or bool(span.get("flags", 0) & 2)
                     dec = font_decoders.get(fn) or font_decoders.get(fn.split("+")[-1])
                     for ch_obj in span.get("chars", []):
                         cx0, _, cx1, _ = ch_obj["bbox"]
@@ -134,12 +149,21 @@ def _extract_page_raw_lines(
                         prev_x1 = cx1
                         if decoded.strip():
                             total_chars += 1
+                            size_weighted += fsize
                             if is_span_bold:
                                 bold_chars += 1
+                            if is_span_italic:
+                                italic_chars += 1
                 txt = "".join(pieces).replace("\xad", "-")
                 txt = re.sub(r"[ \t]+", " ", txt).strip()
                 if not _is_noise_header_footer(txt, ly0, ly1, page_h):
-                    results.append((lx0, ly0, lx1, ly1, txt, bold_chars > (total_chars / 2)))
+                    avg_size = (size_weighted / total_chars) if total_chars > 0 else 10.0
+                    results.append((
+                        lx0, ly0, lx1, ly1, txt,
+                        bold_chars > (total_chars / 2),
+                        round(avg_size, 2),
+                        italic_chars > (total_chars / 2),
+                    ))
     else:
         d = page.get_text("dict")
         for block in d.get("blocks", []):
@@ -149,19 +173,34 @@ def _extract_page_raw_lines(
                 lx0, ly0, lx1, ly1 = line["bbox"]
                 pieces = []
                 bold_chars = 0
+                italic_chars = 0
+                size_weighted = 0.0
                 total_chars = 0
                 for span in line.get("spans", []):
                     st = span.get("text", "")
+                    fsize = float(span.get("size", 10.0))
+                    fn = span.get("font", "")
                     pieces.append(st)
-                    is_span_bold = "bold" in span.get("font", "").lower() or bool(span.get("flags", 0) & 16)
-                    if st.strip():
-                        total_chars += len(st.strip())
+                    is_span_bold = "bold" in fn.lower() or bool(span.get("flags", 0) & 16)
+                    is_span_italic = "italic" in fn.lower() or "oblique" in fn.lower() or bool(span.get("flags", 0) & 2)
+                    n_nonspace = len(st.strip())
+                    if n_nonspace:
+                        total_chars += n_nonspace
+                        size_weighted += fsize * n_nonspace
                         if is_span_bold:
-                            bold_chars += len(st.strip())
+                            bold_chars += n_nonspace
+                        if is_span_italic:
+                            italic_chars += n_nonspace
                 txt = re.sub(r"[ \t]+", " ", "".join(pieces)).strip()
                 txt = txt.replace("\xad", "")
                 if not _is_noise_header_footer(txt, ly0, ly1, page_h):
-                    results.append((lx0, ly0, lx1, ly1, txt, bold_chars > (total_chars / 2)))
+                    avg_size = (size_weighted / total_chars) if total_chars > 0 else 10.0
+                    results.append((
+                        lx0, ly0, lx1, ly1, txt,
+                        bold_chars > (total_chars / 2),
+                        round(avg_size, 2),
+                        italic_chars > (total_chars / 2),
+                    ))
 
     return results
 
@@ -223,8 +262,8 @@ def _is_area_banner_line(
 
 
 def _merge_same_baseline_lines(
-    col_items: list[tuple[float, float, float, float, str, bool]],
-) -> list[tuple[float, float, float, float, str, bool]]:
+    col_items: list[tuple[float, float, float, float, str, bool, float, bool]],
+) -> list[tuple[float, float, float, float, str, bool, float, bool]]:
     """
     Merge horizontally separated spans/blocks sitting on the same visual baseline
     (e.g. 'A)' in ArialMT at y=442.8 and option text in Verdana at y=442.4) in left-to-right x0 order.
@@ -232,19 +271,18 @@ def _merge_same_baseline_lines(
     if not col_items:
         return []
     by_y = sorted(col_items, key=lambda x: ((x[1] + x[3]) / 2.0, x[0]))
-    rows: list[list[tuple[float, float, float, float, str, bool]]] = [[by_y[0]]]
+    rows: list[list[tuple[float, float, float, float, str, bool, float, bool]]] = [[by_y[0]]]
 
     for it in by_y[1:]:
         cy = (it[1] + it[3]) / 2.0
         row_cy = sum((r[1] + r[3]) / 2.0 for r in rows[-1]) / len(rows[-1])
-        # Same baseline if vertical centers are within 4.0pt and x ranges do not overlap significantly
         overlaps_x = any(min(it[2], r[2]) - max(it[0], r[0]) > 6.0 for r in rows[-1])
         if abs(cy - row_cy) <= 4.0 and not overlaps_x:
             rows[-1].append(it)
         else:
             rows.append([it])
 
-    merged: list[tuple[float, float, float, float, str, bool]] = []
+    merged: list[tuple[float, float, float, float, str, bool, float, bool]] = []
     for row in rows:
         row.sort(key=lambda x: x[0])
         x0 = min(r[0] for r in row)
@@ -253,7 +291,9 @@ def _merge_same_baseline_lines(
         y1 = max(r[3] for r in row)
         txt = re.sub(r"\s+", " ", " ".join(r[4] for r in row)).strip()
         is_bold = row[0][5]
-        merged.append((x0, y0, x1, y1, txt, is_bold))
+        font_size = max(r[6] for r in row)
+        is_italic = all(r[7] for r in row)
+        merged.append((x0, y0, x1, y1, txt, is_bold, font_size, is_italic))
     return merged
 
 
@@ -292,9 +332,9 @@ def read_subbooklet_lines(
 
         # Merge multi-line area banners that sit inside the same gray rectangle or consecutive centered lines
         banners: list[tuple[float, float, str]] = []
-        content_lines: list[tuple[float, float, float, float, str, bool]] = []
+        content_lines: list[tuple[float, float, float, float, str, bool, float, bool]] = []
 
-        for lx0, ly0, lx1, ly1, ltxt, lbold in raw_lines:
+        for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in raw_lines:
             if _is_area_banner_line(lx0, ly0, lx1, ly1, ltxt, lbold, page_w, banner_rects):
                 if banners and (ly0 - banners[-1][1]) < 14.0:
                     prev_y0, _, prev_txt = banners[-1]
@@ -302,7 +342,7 @@ def read_subbooklet_lines(
                 else:
                     banners.append((ly0, ly1, ltxt))
             else:
-                content_lines.append((lx0, ly0, lx1, ly1, ltxt, lbold))
+                content_lines.append((lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic))
 
         # Slice into horizontal Y-bands delimited by banners
         cut_points: list[tuple[float, float, str | None]] = []
@@ -327,12 +367,12 @@ def read_subbooklet_lines(
             if not band_items:
                 continue
 
-            left_col: list[tuple[float, float, float, float, str, bool]] = []
-            right_col: list[tuple[float, float, float, float, str, bool]] = []
-            full_col: list[tuple[float, float, float, float, str, bool]] = []
+            left_col: list[tuple[float, float, float, float, str, bool, float, bool]] = []
+            right_col: list[tuple[float, float, float, float, str, bool, float, bool]] = []
+            full_col: list[tuple[float, float, float, float, str, bool, float, bool]] = []
 
             for it in band_items:
-                lx0, ly0, lx1, ly1, ltxt, lbold = it
+                lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic = it
                 if lx0 < (mid - 35.0) and lx1 > (mid + 35.0):
                     full_col.append(it)
                 elif ((lx0 + lx1) / 2.0) < mid and lx1 <= (mid + 26.0):
@@ -344,9 +384,9 @@ def read_subbooklet_lines(
                 else:
                     right_col.append(it)
 
-            # Single-column layout (e.g., 2018/2024 UFMS exams) vs Two-column FAPEC layout
+            # Single-column layout vs Two-column FAPEC layout
             if full_col and not left_col and not right_col:
-                for lx0, ly0, lx1, ly1, ltxt, lbold in _merge_same_baseline_lines(band_items):
+                for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in _merge_same_baseline_lines(band_items):
                     ordered_lines.append(
                         LayoutLine(
                             page_idx=pno,
@@ -360,10 +400,11 @@ def read_subbooklet_lines(
                             text=ltxt,
                             area=area_atual,
                             is_bold=lbold,
+                            font_size=lfsize,
+                            is_italic=litalic,
                         )
                     )
             else:
-                # If a full-width intro sits above two columns inside the same band, emit full-width above first
                 top_two_col_y = min(
                     [x[1] for x in (left_col + right_col)],
                     default=page.rect.height,
@@ -371,7 +412,7 @@ def read_subbooklet_lines(
                 top_full = [x for x in full_col if x[3] <= top_two_col_y + 4.0]
                 bottom_full = [x for x in full_col if x[3] > top_two_col_y + 4.0]
 
-                for lx0, ly0, lx1, ly1, ltxt, lbold in _merge_same_baseline_lines(top_full):
+                for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in _merge_same_baseline_lines(top_full):
                     ordered_lines.append(
                         LayoutLine(
                             page_idx=pno,
@@ -385,9 +426,11 @@ def read_subbooklet_lines(
                             text=ltxt,
                             area=area_atual,
                             is_bold=lbold,
+                            font_size=lfsize,
+                            is_italic=litalic,
                         )
                     )
-                for lx0, ly0, lx1, ly1, ltxt, lbold in _merge_same_baseline_lines(left_col):
+                for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in _merge_same_baseline_lines(left_col):
                     ordered_lines.append(
                         LayoutLine(
                             page_idx=pno,
@@ -401,9 +444,11 @@ def read_subbooklet_lines(
                             text=ltxt,
                             area=area_atual,
                             is_bold=lbold,
+                            font_size=lfsize,
+                            is_italic=litalic,
                         )
                     )
-                for lx0, ly0, lx1, ly1, ltxt, lbold in _merge_same_baseline_lines(right_col):
+                for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in _merge_same_baseline_lines(right_col):
                     ordered_lines.append(
                         LayoutLine(
                             page_idx=pno,
@@ -417,9 +462,11 @@ def read_subbooklet_lines(
                             text=ltxt,
                             area=area_atual,
                             is_bold=lbold,
+                            font_size=lfsize,
+                            is_italic=litalic,
                         )
                     )
-                for lx0, ly0, lx1, ly1, ltxt, lbold in _merge_same_baseline_lines(bottom_full):
+                for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in _merge_same_baseline_lines(bottom_full):
                     ordered_lines.append(
                         LayoutLine(
                             page_idx=pno,
@@ -433,6 +480,8 @@ def read_subbooklet_lines(
                             text=ltxt,
                             area=area_atual,
                             is_bold=lbold,
+                            font_size=lfsize,
+                            is_italic=litalic,
                         )
                     )
 

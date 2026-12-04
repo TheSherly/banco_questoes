@@ -16,6 +16,9 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     test_db = tmp_path / "test_fapec.db"
     shutil.copy2(real_db, test_db)
     monkeypatch.setattr(db_mod, "DB_PATH", test_db)
+    with db_mod.db_session(test_db) as conn:
+        conn.execute("DELETE FROM tentativas;")
+        conn.execute("UPDATE questoes SET tem_problema = 0, descricao_problema = NULL;")
     with TestClient(app) as c:
         yield c
 
@@ -24,7 +27,9 @@ def test_health_and_areas(client: TestClient) -> None:
     r = client.get("/api/health")
     assert r.status_code == 200
     areas = client.get("/api/areas").json()
-    assert len(areas) >= 5
+    assert len(areas) >= 6
+    area_names = {a["area_conhecimento"] for a in areas}
+    assert "Língua Inglesa" in area_names
     total = sum(a["total_questoes"] for a in areas)
     assert total >= 515
 
@@ -108,3 +113,20 @@ def test_static_pdf_and_asset_serving(client: TestClient) -> None:
         img_resp = client.get(f"/assets/{with_img['imagem_path']}")
         assert img_resp.status_code == 200
         assert "image/png" in img_resp.headers["content-type"]
+
+
+def test_shared_support_text_propagates_to_all_questions_in_range(client: TestClient) -> None:
+    # UFGD Q01..Q07 share the structured passage with title, author and numbered paragraphs [1]..[8]
+    ufgd_ids = [f"2024_ufgd_ati_dados_q{i:02d}" for i in range(1, 8)]
+    texts = [client.get(f"/api/questoes/{qid}").json()["texto_apoio"] for qid in ufgd_ids]
+    assert all(t and t == texts[0] for t in texts)
+    assert "# A inclusão da terceira idade" in texts[0]
+    assert "## Gilda Figueiredo Ferraz de Andrade" in texts[0]
+    assert "\n\n[4] " in texts[0]
+    assert "\n\n[5] " in texts[0]
+
+    # UFMS 2022 English Q26..Q30 all share Text I
+    eng_ids = [f"2022_ufms_ati_dev_q{i:02d}" for i in range(26, 31)]
+    eng_texts = [client.get(f"/api/questoes/{qid}").json()["texto_apoio"] for qid in eng_ids]
+    assert all(t and t == eng_texts[0] for t in eng_texts)
+    assert eng_texts[0].startswith("> Read Text I to answer questions 26 to 30.")
