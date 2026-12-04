@@ -106,16 +106,17 @@ def parse_gabarito_for_cargo(
 
     full_text = _load_gabarito_text(gabarito_pdf_path)
 
-    # Restrict to Anexo I heading line (ignoring "encontra-se no Anexo I/II" in cover text)
-    anexo1_match = re.search(r"(?:^|\n)\s*ANEXO\s+I(?:\b|\s)(?!.*deste\s+Edital)", full_text, re.I)
+    def _page_at_offset(text_src: str, pos: int, default_page: int = 1) -> int:
+        markers = list(re.finditer(r"<<<GAB_PAGE:(\d+)>>>", text_src[: pos + 1]))
+        return int(markers[-1].group(1)) if markers else default_page
+
+    # Restrict to Anexo I / Anexo 1 heading line (ignoring "encontra-se no Anexo I/II" in cover text)
+    anexo1_match = re.search(r"(?:^|\n)\s*ANEXO\s+(?:I|1)(?:\b|\s)(?!.*deste\s+Edital)", full_text, re.I)
+    base_page = _page_at_offset(full_text, anexo1_match.start()) if anexo1_match else 1
     work_text = full_text[anexo1_match.start() :] if anexo1_match else full_text
-    anexo2_match = re.search(r"(?:^|\n)\s*ANEXO\s+II(?:\b|\s)(?!.*deste\s+Edital)", work_text, re.I)
+    anexo2_match = re.search(r"(?:^|\n)\s*ANEXO\s+(?:II|2)(?:\b|\s)(?!.*deste\s+Edital)", work_text, re.I)
     if anexo2_match:
         work_text = work_text[: anexo2_match.start()]
-
-    def _page_at_offset(text_src: str, pos: int) -> int:
-        markers = list(re.finditer(r"<<<GAB_PAGE:(\d+)>>>", text_src[: pos + 1]))
-        return int(markers[-1].group(1)) if markers else 1
 
     # Split into cargo sections starting with "CARGO:" or standalone uppercase cargo headers
     cargo_pattern = re.compile(
@@ -131,15 +132,18 @@ def parse_gabarito_for_cargo(
             hdr = re.sub(r"\s+", " ", hdr).strip()
             body_start = m.end()
             body_end = matches[i + 1].start() if (i + 1 < len(matches)) else len(work_text)
-            sections.append((hdr, work_text[body_start:body_end], _page_at_offset(work_text, m.start())))
+            sections.append((hdr, work_text[body_start:body_end], _page_at_offset(work_text, m.start(), base_page)))
     else:
-        alt_pattern = re.compile(r"(?:^|\n)\s*([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ\s/\-]{6,})\n(?=\s*1\s*[-–.])")
+        alt_pattern = re.compile(
+            r"(?:^|\n)\s*([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-Za-zÀ-ÖØ-öø-ÿ0-9\s/\-–(),:]{5,})\n(?=(?:<<<GAB_PAGE:\d+>>>\s*)?\s*1\s*[-–.]\s*[A-E*])"
+        )
         alt_matches = list(alt_pattern.finditer(work_text))
         for i, m in enumerate(alt_matches):
-            hdr = re.sub(r"\s+", " ", m.group(1)).strip()
+            hdr = re.sub(r"<<<GAB_PAGE:\d+>>>", "", m.group(1))
+            hdr = re.sub(r"\s+", " ", hdr).strip()
             body_start = m.end()
             body_end = alt_matches[i + 1].start() if (i + 1 < len(alt_matches)) else len(work_text)
-            sections.append((hdr, work_text[body_start:body_end], _page_at_offset(work_text, m.start())))
+            sections.append((hdr, work_text[body_start:body_end], _page_at_offset(work_text, m.start(), base_page)))
 
     norm_target = _norm(gabarito_match_hint or target_cargo)
     code_str = str(target_code).strip() if target_code else None

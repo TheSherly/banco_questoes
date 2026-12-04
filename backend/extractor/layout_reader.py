@@ -384,8 +384,12 @@ def read_subbooklet_lines(
                 else:
                     right_col.append(it)
 
-            # Single-column layout vs Two-column FAPEC layout
-            if full_col and not left_col and not right_col:
+            # Single-column layout (e.g. UFMS 2018/2024 exams where full-width lines mix with short wrapped lines on left)
+            is_single_column = (
+                (bool(full_col) and not right_col)
+                or (len(full_col) >= 3 and len(full_col) >= len(right_col) * 2)
+            )
+            if is_single_column:
                 for lx0, ly0, lx1, ly1, ltxt, lbold, lfsize, litalic in _merge_same_baseline_lines(band_items):
                     ordered_lines.append(
                         LayoutLine(

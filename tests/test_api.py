@@ -30,8 +30,11 @@ def test_health_and_areas(client: TestClient) -> None:
     assert len(areas) >= 6
     area_names = {a["area_conhecimento"] for a in areas}
     assert "Língua Inglesa" in area_names
+    assert "Raciocínio Lógico e Matemático" in area_names
+    rl_count = next(a["total_questoes"] for a in areas if a["area_conhecimento"] == "Raciocínio Lógico e Matemático")
+    assert rl_count >= 49
     total = sum(a["total_questoes"] for a in areas)
-    assert total >= 515
+    assert total >= 696
 
 
 def test_answering_and_erradas_queue_lifecycle(client: TestClient) -> None:
@@ -114,11 +117,17 @@ def test_static_pdf_and_asset_serving(client: TestClient) -> None:
     assert gab_resp.status_code == 200
     assert gab_resp.headers["content-type"] == "application/pdf"
 
-    # Multi-page gabarito check: MPMS Q01 is on page 4, Q45 is on page 5
+    # Multi-page gabarito check: MPMS Q01 is on page 4, Q45 is on page 5; UFMS 2018/2024 Assistente p.2, Técnico/Analista p.3
     mpms_q1 = client.get("/api/questoes/2023_mpms_res_ti_q01").json()
     mpms_q45 = client.get("/api/questoes/2023_mpms_res_ti_q45").json()
     assert mpms_q1["pagina_gabarito"] == 4
     assert mpms_q45["pagina_gabarito"] == 5
+    ufms_ass = client.get("/api/questoes/2024_ufms_ass_ti_q01").json()
+    ufms_ati = client.get("/api/questoes/2024_ufms_ati_q01").json()
+    ufms_tec = client.get("/api/questoes/2024_ufms_tec_ti_q41").json()
+    assert ufms_ass["gabarito"] == "D" and ufms_ass["pagina_gabarito"] == 2
+    assert ufms_ati["gabarito"] == "A" and ufms_ati["pagina_gabarito"] == 3
+    assert ufms_tec["gabarito"] == "C" and ufms_tec["pagina_gabarito"] == 3
 
     with_img = next((x for x in qs if x["imagem_path"]), None)
     if with_img:
