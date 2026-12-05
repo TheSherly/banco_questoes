@@ -4,6 +4,8 @@ import argparse
 import json
 import logging
 from pathlib import Path
+import re
+import unicodedata
 import pymupdf
 
 from backend.database import ASSETS_IMAGES_DIR, DATA_DIR, PROJECT_ROOT, db_session, init_db
@@ -61,8 +63,16 @@ def run_extraction(reset_questions: bool = False) -> dict[str, int]:
         "cadernos_ignorados_sem_gabarito": 0,
         "questoes_inseridas": 0,
         "questoes_anuladas_descartadas": 0,
+        "questoes_duplicadas_descartadas": 0,
         "imagens_recortadas": 0,
     }
+
+    def _norm_dedup(text: str) -> str:
+        nfkd = unicodedata.normalize("NFKD", text or "")
+        ascii_s = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+        return re.sub(r"[^a-z0-9]+", " ", ascii_s.lower()).strip()
+
+    seen_content_keys: set[tuple[str, str, str]] = set()
 
     with db_session() as conn:
         if reset_questions:
@@ -139,6 +149,15 @@ def run_extraction(reset_questions: bool = False) -> dict[str, int]:
                         annulled_skipped_this_sub += 1
                         stats["questoes_anuladas_descartadas"] += 1
                         continue
+
+                    alt_sig = "|".join(
+                        f"{k}:{_norm_dedup(str(v))}" for k, v in sorted(pq.alternativas.items())
+                    )
+                    content_key = (_norm_dedup(pq.enunciado), alt_sig, letter)
+                    if content_key in seen_content_keys:
+                        stats["questoes_duplicadas_descartadas"] += 1
+                        continue
+                    seen_content_keys.add(content_key)
 
                     qid = f"{sub.exam_sub_id}_q{pq.numero:02d}"
                     img_filename = crop_question_image(
